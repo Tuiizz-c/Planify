@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planify - Organizador Académico Celestes</title>
+  <style>
+    :root {
+      --bg-color: #f0f7ff;          /* Fondo celeste muy claro */
+      --card-bg: #ffffff;          /* Tarjetas blancas puras */
+      --accent: #38bdf8;           /* Celeste brillante para botones y detalles */
+      --accent-hover: #0284c7;     /* Azul celeste para cuando pasas el mouse */
+      --accent-soft: #e0f2fe;      /* Celeste pastel suave para selecciones */
+      --text: #0f172a;             /* Texto oscuro fácil de leer */
+      --text-muted: #64748b;       /* Texto secundario */
+      --border: #bae6fd;           /* Bordes en celeste suave */
+      --danger: #ef4444;           /* Rojo para eliminar */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--card-bg);
+      border-bottom: 2px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    main {
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 850px) {
+      main {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(56, 189, 248, 0.08);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      color: #0369a1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Formulario e Inputs */
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    input, select, button {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: #f8fafc;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      background-color: #fff;
+    }
+
+    input[type="text"], select {
+      flex: 2;
+      min-width: 160px;
+    }
+
+    input[type="date"] {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    button {
+      background-color: var(--accent);
+      color: #0f172a;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Lista de Tareas */
+    .task-list {
+      list-style: none;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .task-item.completed span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .task-badge {
+      font-size: 0.75rem;
+      background-color: #7dd3fc;
+      color: #0369a1;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+
+    .task-date {
+      font-size: 0.8rem;
+      background-color: var(--accent-soft);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      color: #0284c7;
+    }
+
+    .delete-btn {
+      background: transparent;
+      color: var(--danger);
+      padding: 0.25rem 0.5rem;
+    }
+
+    .delete-btn:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    /* Calendario */
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.25rem;
+      text-align: center;
+    }
+
+    .day-name {
+      font-weight: 600;
+      color: #0284c7;
+      padding: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+
+    .day {
+      padding: 0.6rem 0;
+      background-color: var(--bg-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      border: 1px solid transparent;
+    }
+
+    .day:hover:not(.empty) {
+      border: 1px solid var(--accent);
+      background-color: #fff;
+    }
+
+    .day.today {
+      border: 2px solid #0284c7;
+      background-color: var(--accent-soft);
+      font-weight: bold;
+    }
+
+    .day.empty {
+      background-color: transparent;
+      cursor: default;
+    }
+
+    .task-dot {
+      width: 6px;
+      height: 6px;
+      background-color: #0284c7;
+      border-radius: 50%;
+      margin-top: 4px;
+    }
+
+    /* Materias Interactivas */
+    .subject-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border);
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .subject-pill:hover {
+      border-color: var(--accent);
+      background-color: #fff;
+    }
+
+    .subject-pill.active {
+      border-color: #0284c7;
+      background-color: var(--accent-soft);
+      font-weight: bold;
+    }
+
+    .notes-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      background-color: var(--bg-color);
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+    }
+
+    /* Pomodoro */
+    .pomodoro-display {
+      font-size: 3rem;
+      font-weight: 700;
+      text-align: center;
+      margin: 1rem 0;
+      font-mono: monospace;
+      color: #0284c7;
+    }
+
+    .pomodoro-controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    /* Calculadora de Promedio */
+    .grade-item {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      padding: 0.4rem;
+      background: var(--bg-color);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <span>📐</span> Planify
+    </div>
+    <div id="quote-box" style="color: var(--text-muted); font-size: 0.85rem; font-style: italic; cursor: pointer;" onclick="nextQuote()">
+      "El éxito es la suma de pequeños esfuerzos repetidos día tras día." 🔄
+    </div>
+  </header>
+
+  <main>
+    <!-- Columna Principal -->
+    <section>
+      <!-- Calendario -->
+      <div class="card">
+        <div class="calendar-header">
+          <h2 class="card-title" id="month-year">Mes Año</h2>
+          <div>
+            <button onclick="prevMonth()">‹</button>
+            <button onclick="nextMonth()">›</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendar-days">
+          <!-- Se genera dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Tareas -->
+      <div class="card">
+        <div class="card-title">
+          <h2>Lista de Pendientes</h2>
+          <button style="font-size: 0.8rem; padding: 0.3rem 0.6rem;" onclick="filterTasks('all')">Ver Todos</button>
+        </div>
+        <div class="input-group">
+          <input type="text" id="task-input" placeholder="Añadir nueva tarea, ensayo, examen...">
+          <select id="task-subject-select">
+            <!-- Dinámico -->
+          </select>
+          <input type="date" id="task-date">
+          <button onclick="addTask()">Agregar</button>
+        </div>
+        <ul class="task-list" id="task-list">
+          <!-- Tareas dinámicas -->
+        </ul>
+      </div>
+
+      <!-- Calculadora de Calificaciones -->
+      <div class="card">
+        <h2 class="card-title">Calculadora de Promedios</h2>
+        <div class="input-group">
+          <input type="text" id="grade-name" placeholder="Ej: Examen 1, Trabajo 2...">
+          <input type="number" id="grade-val" placeholder="Nota (0-20)" min="0" max="20" style="flex: 1; min-width: 100px;">
+          <button onclick="addGrade()">Añadir Nota</button>
+        </div>
+        <div id="grades-list"></div>
+        <div style="margin-top: 1rem; font-weight: bold; color: #0284c7;" id="average-display">
+          Promedio actual: --
+        </div>
+      </div>
+    </section>
+
+    <!-- Columna Lateral -->
+    <aside>
+      <!-- Cronómetro Pomodoro -->
+      <div class="card">
+        <h2 class="card-title">Cronómetro Pomodoro</h2>
+        <div class="pomodoro-display" id="timer">25:00</div>
+        <div class="pomodoro-controls">
+          <button onclick="startTimer()">Iniciar</button>
+          <button onclick="pauseTimer()" style="background-color: #f1f5f9; color: #0f172a; border: 1px solid var(--border);">Pausa</button>
+          <button onclick="resetTimer()" style="background-color: #e2e8f0; color: #0f172a; border: 1px solid var(--border);">Reiniciar</button>
+        </div>
+      </div>
+
+      <!-- Materias Interactivas -->
+      <div class="card">
+        <h2 class="card-title">Mis Materias</h2>
+        <div class="input-group" style="margin-bottom: 0.8rem;">
+          <input type="text" id="subject-input" placeholder="Nueva asignatura...">
+          <button onclick="addSubject()">+</button>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem;">
+          💡 Haz clic en una materia para ver/guardar apuntes o filtrar tus tareas.
+        </p>
+        <div id="subject-list">
+          <!-- Materias dinámicas -->
+        </div>
+
+        <!-- Caja de Notas Rápidas -->
+        <div class="notes-box" id="notes-section" style="display: none;">
+          <h4 id="selected-subject-title" style="margin-bottom: 0.5rem; color: #0284c7;">Materia</h4>
+          <textarea id="subject-note" rows="3" style="width: 100%; background: #fff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem;" placeholder="Escribe notas o recordatorios aquí..."></textarea>
+          <button style="margin-top: 0.5rem; width: 100%; font-size: 0.85rem;" onclick="saveSubjectNote()">Guardar Notas de la Materia</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // --- FRASES MOTIVACIONALES ---
+    const quotes = [
+      '"El éxito es la suma de pequeños esfuerzos repetidos día tras día."',
+      '"La disciplina es el puente entre las metas y los logros."',
+      '"Organizar tu tiempo es organizar tu futuro."',
+      '"No te detengas hasta sentirte orgulloso de tu trabajo."'
+    ];
+    let quoteIndex = 0;
+    function nextQuote() {
+      quoteIndex = (quoteIndex + 1) % quotes.length;
+      document.getElementById('quote-box').innerText = quotes[quoteIndex] + ' 🔄';
+    }
+
+    // --- MATERIAS Y APUNTES ---
+    let defaultSubjects = ["Matemáticas", "Lengua y Literatura", "Historia", "Inglés"];
+    let subjects = JSON.parse(localStorage.getItem('planify_subjects')) || defaultSubjects;
+    let subjectNotes = JSON.parse(localStorage.getItem('planify_notes')) || {};
+    let selectedSubject = null;
+
+    function saveSubjects() {
+      localStorage.setItem('planify_subjects', JSON.stringify(subjects));
+      localStorage.setItem('planify_notes', JSON.stringify(subjectNotes));
+    }
+
+    function renderSubjects() {
+      const container = document.getElementById('subject-list');
+      const select = document.getElementById('task-subject-select');
+      container.innerHTML = '';
+      select.innerHTML = '<option value="">Sin Materia</option>';
+
+      subjects.forEach((subj, idx) => {
+        select.innerHTML += `<option value="${subj}">${subj}</option>`;
+
+        const div = document.createElement('div');
+        div.className = `subject-pill ${selectedSubject === subj ? 'active' : ''}`;
+        div.innerHTML = `
+          <span onclick="selectSubject('${subj}')">📘 ${subj}</span>
+          <button class="delete-btn" onclick="deleteSubject(${idx})">✕</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addSubject() {
+      const input = document.getElementById('subject-input');
+      const name = input.value.trim();
+      if (!name) return;
+
+      if (!subjects.includes(name)) {
+        subjects.push(name);
+        saveSubjects();
+        renderSubjects();
+      }
+      input.value = '';
+    }
+
+    function deleteSubject(index) {
+      const removed = subjects.splice(index, 1)[0];
+      delete subjectNotes[removed];
+      if (selectedSubject === removed) {
+        selectedSubject = null;
+        document.getElementById('notes-section').style.display = 'none';
+      }
+      saveSubjects();
+      renderSubjects();
+    }
+
+    function selectSubject(subj) {
+      selectedSubject = subj;
+      renderSubjects();
+      filterTasks(subj);
+
+      const notesBox = document.getElementById('notes-section');
+      notesBox.style.display = 'block';
+      document.getElementById('selected-subject-title').innerText = `Notas: ${subj}`;
+      document.getElementById('subject-note').value = subjectNotes[subj] || '';
+    }
+
+    function saveSubjectNote() {
+      if (!selectedSubject) return;
+      const text = document.getElementById('subject-note').value;
+      subjectNotes[selectedSubject] = text;
+      saveSubjects();
+      alert(`¡Notas guardadas para ${selectedSubject}!`);
+    }
+
+    // --- LÓGICA DE TAREAS ---
+    let tasks = JSON.parse(localStorage.getItem('planify_tasks')) || [];
+    let currentFilter = 'all';
+
+    function saveTasks() {
+      localStorage.setItem('planify_tasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      list.innerHTML = '';
+
+      let filtered = tasks;
+      if (currentFilter !== 'all') {
+        filtered = tasks.filter(t => t.subject === currentFilter);
+      }
+
+      filtered.forEach((task, index) => {
+        const realIndex = tasks.indexOf(task);
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''}`;
+        
+        let dateBadge = task.date ? `<span class="task-date">📅 ${task.date}</span>` : '';
+        let subjBadge = task.subject ? `<span class="task-badge">${task.subject}</span>` : '';
+
+        li.innerHTML = `
+          <div class="task-info">
+            <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${realIndex})">
+            <span>${task.text}</span>
+            ${subjBadge}
+            ${dateBadge}
+          </div>
+          <button class="delete-btn" onclick="deleteTask(${realIndex})">✕</button>
+        `;
+        list.appendChild(li);
+      });
+
+      renderCalendar();
+    }
+
+    function addTask() {
+      const input = document.getElementById('task-input');
+      const dateInput = document.getElementById('task-date');
+      const subjSelect = document.getElementById('task-subject-select');
+
+      const text = input.value.trim();
+      if (!text) return;
+
+      tasks.push({
+        text: text,
+        date: dateInput.value,
+        subject: subjSelect.value,
+        completed: false
+      });
+
+      saveTasks();
+      renderTasks();
+      input.value = '';
+      dateInput.value = '';
+    }
+
+    function toggleTask(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function filterTasks(subj) {
+      currentFilter = subj;
+      renderTasks();
+    }
+
+    // --- CALENDARIO ---
+    let currentDate = new Date();
+
+    function renderCalendar() {
+      const monthYear = document.getElementById('month-year');
+      const calendarDays = document.getElementById('calendar-days');
+      
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+
+      const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+      monthYear.innerText = `${monthNames[month]} ${year}`;
+
+      calendarDays.innerHTML = '';
+
+      const dayNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+      dayNames.forEach(day => {
+        calendarDays.innerHTML += `<div class="day-name">${day}</div>`;
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        calendarDays.innerHTML += `<div class="day empty"></div>`;
+      }
+
+      const today = new Date();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+        
+        const formattedMonth = String(month + 1).padStart(2, '0');
+        const formattedDay = String(day).padStart(2, '0');
+        const dateString = `${year}-${formattedMonth}-${formattedDay}`;
+
+        const dayTasks = tasks.filter(t => t.date === dateString);
+        const hasTask = dayTasks.length > 0;
+
+        const dayDiv = document.createElement('div');
+        dayDiv.className = `day ${isToday ? 'today' : ''}`;
+        dayDiv.innerHTML = `<span>${day}</span>${hasTask ? '<div class="task-dot"></div>' : ''}`;
+        
+        if (hasTask) {
+          dayDiv.title = `Pendientes: ${dayTasks.map(t => t.text).join(', ')}`;
+          dayDiv.onclick = () => {
+            alert(`Pendientes para el ${day}/${month + 1}/${year}:\n` + dayTasks.map(t => `- [${t.subject || 'Gral'}] ${t.text}`).join('\n'));
+          };
+        }
+
+        calendarDays.appendChild(dayDiv);
+      }
+    }
+
+    function prevMonth() {
+      currentDate.setMonth(currentDate.getMonth() - 1);
+      renderCalendar();
+    }
+
+    function nextMonth() {
+      currentDate.setMonth(currentDate.getMonth() + 1);
+      renderCalendar();
+    }
+
+    // --- CALCULADORA DE CALIFICACIONES ---
+    let grades = JSON.parse(localStorage.getItem('planify_grades')) || [];
+
+    function saveGrades() {
+      localStorage.setItem('planify_grades', JSON.stringify(grades));
+    }
+
+    function renderGrades() {
+      const list = document.getElementById('grades-list');
+      const avgDisplay = document.getElementById('average-display');
+      list.innerHTML = '';
+
+      if (grades.length === 0) {
+        avgDisplay.innerText = 'Promedio actual: --';
+        return;
+      }
+
+      let sum = 0;
+      grades.forEach((g, idx) => {
+        sum += g.val;
+        const div = document.createElement('div');
+        div.className = 'grade-item';
+        div.innerHTML = `
+          <span style="flex:1;">📝 ${g.name}</span>
+          <strong>${g.val.toFixed(1)}</strong>
+          <button class="delete-btn" onclick="deleteGrade(${idx})">✕</button>
+        `;
+        list.appendChild(div);
+      });
+
+      const avg = (sum / grades.length).toFixed(2);
+      avgDisplay.innerText = `Promedio actual: ${avg} / 20`;
+    }
+
+    function addGrade() {
+      const nameInput = document.getElementById('grade-name');
+      const valInput = document.getElementById('grade-val');
+      const name = nameInput.value.trim();
+      const val = parseFloat(valInput.value);
+
+      if (!name || isNaN(val)) return;
+
+      grades.push({ name: name, val: val });
+      saveGrades();
+      renderGrades();
+
+      nameInput.value = '';
+      valInput.value = '';
+    }
+
+    function deleteGrade(index) {
+      grades.splice(index, 1);
+      saveGrades();
+      renderGrades();
+    }
+
+    // --- CRONÓMETRO POMODORO ---
+    let timerInterval = null;
+    let timeLeft = 25 * 60;
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById('timer').innerText = 
+        `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          alert('¡Tiempo de descanso cumplido!');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timeLeft = 25 * 60;
+      updateTimerDisplay();
+    }
+
+    // Inicialización general
+    renderSubjects();
+    renderTasks();
+    renderGrades();
+  </script>
+</body>
+</html>
